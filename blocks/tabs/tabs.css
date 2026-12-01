@@ -1,3 +1,11 @@
+/*
+ * タブ（Tabs）ブロックの見た目
+ * ・.tabs-list  … 名札（タブのボタン）をならべる場所
+ * ・.tabs-tab   … 名札（タブのボタン）1つ1つ
+ * ・.tabs-panel … タブの中身（画像と本文）
+ */
+
+/* 名札を横1列に、まん中にならべます。はみ出したら横にスクロールできます */
 .tabs .tabs-list {
     display: flex;
     gap: 8px;
@@ -6,6 +14,7 @@
     justify-content: center;
   }
   
+  /* 名札（ボタン）1つ1つの形と色 */
   .tabs .tabs-list button {
     flex: 0 0 max-content;
     margin: 0;
@@ -24,17 +33,20 @@
     transition: background-color 0.2s;
   }
   
+  /* 今えらばれている名札：下の線を消して、中身とつながって見えるようにします */
   .tabs .tabs-list button[aria-selected="true"] {
     border-bottom: 1px solid var(--background-color);
     background-color: var(--background-color);
     cursor: initial;
   }
   
+  /* えらばれていない名札に、マウスをのせたとき */
   .tabs .tabs-list button[aria-selected="false"]:hover,
   .tabs .tabs-list button[aria-selected="false"]:focus {
     background-color: #ccc;
   }
   
+  /* タブの中身：画像と本文を横にならべます */
   .tabs .tabs-panel {
     margin-top: -1px;
     padding: 10px 16px;
@@ -48,21 +60,25 @@
     }
   }
   
+  /* えらばれていないタブの中身はかくします */
   .tabs .tabs-panel[aria-hidden="true"] {
     display: none;
   }
 
+  /* えらばれているタブの中身は見せます */
   .tabs .tabs-panel[aria-hidden="false"] {
     display: flex;
     gap: 10px;
   }
 
 
+  /* 名札の中の文字に、よけいなすき間が出ないようにします */
   .tabs-tab {
     p {
       margin: 0px;
     }
   }
+  /* タブの棚は、画面の横はばいっぱいに広げます */
   .tabs-wrapper {
     max-width: unset!important;
     padding: 0px!important;
@@ -78,12 +94,18 @@
     gap: 10px;
   }
 
-/* no image selected: let the text use the full width */
+/* 画像が入っていないときは画像の場所をなくして、本文を横はばいっぱいに使います */
 .tabs .tabs-panel > .tabs-panel-image:empty {
   display: none;
 }
 
-/* Universal Editor only: click / drop areas for the empty image and text of a new Tab */
+/*
+ * 【UE の中だけ】画像や本文が空っぽのときに出す、点線のわく。
+ * ここをクリックしたり、画像をドラッグしたりして、中身を入れられます。
+ * （わくを出すのは tabs.js の addEditablePlaceholders です）
+ */
+
+/* 画像を入れる場所 */
 .tabs .tabs-panel .tabs-placeholder-image {
   display: block;
   width: 100%;
@@ -92,11 +114,13 @@
   background: #f5f5f5;
 }
 
+/* 本文を入れる場所 */
 .tabs .tabs-panel .tabs-placeholder-text {
   min-height: 160px;
   border: 2px dashed #999;
 }
 
+/* 本文が空っぽのときは、うすい字で「Text」と出します */
 .tabs .tabs-panel .tabs-placeholder-text:empty::before {
   content: "Text";
   display: block;
