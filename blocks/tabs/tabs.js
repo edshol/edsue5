@@ -2,6 +2,12 @@
 let tabsBlockCount = 0;
 
 const UE_ATTR = /^data-(aue|richtext)-/;
+const IMAGE_URL = /\.(jpe?g|png|gif|webp|avif|svg)(\?|#|\/|$)/i;
+
+/** Returns a link in the cell that points to an image file (UE may render images as links). */
+function findImageLink(cell) {
+  return [...cell.querySelectorAll('a[href]')].find((a) => IMAGE_URL.test(a.getAttribute('href')));
+}
 
 /** Removes Universal Editor instrumentation from an element and all its descendants. */
 function stripInstrumentation(el) {
@@ -26,11 +32,35 @@ function getCells(row) {
   };
   const name = cellOf('[data-aue-prop="tabname"]') || cells[0];
   const image = cellOf('[data-aue-prop="image"]')
-    || cells.find((cell) => cell !== name && cell.querySelector('picture, img'))
+    || cells.find((cell) => cell !== name && (cell.querySelector('picture, img') || findImageLink(cell)))
     || (cells.length > 2 ? cells[1] : undefined);
   const text = cellOf('[data-richtext-prop="text"], [data-aue-prop="text"]')
     || cells.filter((cell) => cell !== name && cell !== image).pop();
   return { name, image, text };
+}
+
+/**
+ * When the image is rendered as a link to the asset (e.g. a template default in UE),
+ * replace the link with an <img>, keeping its UE instrumentation so it stays editable.
+ */
+function linkToImage(cell) {
+  if (!cell || cell.querySelector('img')) return;
+  const link = findImageLink(cell);
+  if (!link) return;
+  const img = document.createElement('img');
+  img.src = link.getAttribute('href');
+  img.alt = link.getAttribute('title') || '';
+  img.loading = 'lazy';
+  // instrumentation can be on the link or on the <p> that wraps it
+  const parent = link.parentElement;
+  const wrapper = parent !== cell && parent.textContent.trim() === link.textContent.trim()
+    ? parent : link;
+  [wrapper, link].forEach((el) => [...el.attributes]
+    .filter(({ name }) => UE_ATTR.test(name))
+    .forEach(({ name, value }) => { img.setAttribute(name, value); }));
+  const picture = document.createElement('picture');
+  picture.append(img);
+  wrapper.replaceWith(picture);
 }
 
 /**
@@ -44,13 +74,16 @@ function addEditablePlaceholders(row, cells) {
     image = document.createElement('div');
     row.prepend(image);
   }
-  if (!image.querySelector('[data-aue-prop="image"]') && !image.querySelector('img[src]')) {
+  // only an empty cell gets the placeholder; never replace an image that is already there
+  if (!image.querySelector('img') && !image.textContent.trim()) {
     const img = document.createElement('img');
     img.alt = '';
     img.className = 'tabs-placeholder-image';
-    img.dataset.aueProp = 'image';
-    img.dataset.aueType = 'media';
-    img.dataset.aueLabel = 'Image';
+    if (!image.matches('[data-aue-prop]')) {
+      img.dataset.aueProp = 'image';
+      img.dataset.aueType = 'media';
+      img.dataset.aueLabel = 'Image';
+    }
     image.replaceChildren(img);
   }
   if (!text) {
@@ -87,6 +120,7 @@ export default async function decorate(block) {
 
   const tabs = [...block.children].map((row, i) => {
     let cells = getCells(row);
+    linkToImage(cells.image);
     if (row.dataset.aueResource) cells = addEditablePlaceholders(row, cells);
     const { name, image, text } = cells;
     const id = `${blockId}-panel-${i + 1}`;
