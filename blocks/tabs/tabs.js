@@ -33,6 +33,40 @@ function getCells(row) {
   return { name, image, text };
 }
 
+/**
+ * Universal Editor only: a new Tab has an empty image and text, so there is nothing to click
+ * in the canvas. Make sure both cells exist and carry the instrumentation of the Tab item's
+ * fields, and show them as drop / click areas (see tabs.css).
+ */
+function addEditablePlaceholders(row, cells) {
+  let { image, text } = cells;
+  if (!image) {
+    image = document.createElement('div');
+    row.prepend(image);
+  }
+  if (!image.querySelector('[data-aue-prop="image"]') && !image.querySelector('img[src]')) {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.className = 'tabs-placeholder-image';
+    img.dataset.aueProp = 'image';
+    img.dataset.aueType = 'media';
+    img.dataset.aueLabel = 'Image';
+    image.replaceChildren(img);
+  }
+  if (!text) {
+    text = document.createElement('div');
+    row.append(text);
+  }
+  if (!text.matches('[data-aue-prop], [data-richtext-prop]')
+    && !text.querySelector('[data-aue-prop], [data-richtext-prop]')) {
+    text.dataset.aueProp = 'text';
+    text.dataset.aueType = 'richtext';
+    text.dataset.aueLabel = 'Text';
+  }
+  if (!text.textContent.trim()) text.classList.add('tabs-placeholder-text');
+  return { ...cells, image, text };
+}
+
 /** Wraps loose inline content in a <p> by moving nodes, so instrumentation is kept. */
 function wrapInlineContent(cell) {
   if (!cell || !cell.textContent.trim()) return;
@@ -52,7 +86,9 @@ export default async function decorate(block) {
   tablist.setAttribute('role', 'tablist');
 
   const tabs = [...block.children].map((row, i) => {
-    const { name, image, text } = getCells(row);
+    let cells = getCells(row);
+    if (row.dataset.aueResource) cells = addEditablePlaceholders(row, cells);
+    const { name, image, text } = cells;
     const id = `${blockId}-panel-${i + 1}`;
 
     // Tab button: copy the label only. If the instrumentation of the "tabname" cell were

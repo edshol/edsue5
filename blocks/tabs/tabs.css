@@ -82,3 +82,24 @@
 .tabs .tabs-panel > .tabs-panel-image:empty {
   display: none;
 }
+
+/* Universal Editor only: click / drop areas for the empty image and text of a new Tab */
+.tabs .tabs-panel .tabs-placeholder-image {
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  border: 2px dashed #999;
+  background: #f5f5f5;
+}
+
+.tabs .tabs-panel .tabs-placeholder-text {
+  min-height: 160px;
+  border: 2px dashed #999;
+}
+
+.tabs .tabs-panel .tabs-placeholder-text:empty::before {
+  content: "Text";
+  display: block;
+  padding: 8px;
+  color: #777;
+}

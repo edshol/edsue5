@@ -232,7 +232,9 @@
                 "template": {
                   "name": "Tab",
                   "model": "tab",
-                  "tabname": "New Tab"
+                  "tabname": "New Tab",
+                  "text": "<h2>Tab heading</h2><p>Replace this sample text with the content of this tab.</p>",
+                  "image": "/content/dam/hol/style/img/image-placeholder.jpg"
                 }
               }
             }
