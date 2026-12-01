@@ -1,73 +1,109 @@
-// eslint-disable-next-line import/no-unresolved
-import { toClassName } from '../../scripts/aem.js';
+// Number of tabs blocks on the page, used to keep element ids unique.
+let tabsBlockCount = 0;
 
-function hasWrapper(el) {
-  return !!el.firstElementChild && window.getComputedStyle(el.firstElementChild).display === 'block';
+const UE_ATTR = /^data-(aue|richtext)-/;
+
+/** Removes Universal Editor instrumentation from an element and all its descendants. */
+function stripInstrumentation(el) {
+  [el, ...el.querySelectorAll('*')].forEach((node) => {
+    [...node.attributes]
+      .filter(({ name }) => UE_ATTR.test(name))
+      .forEach(({ name }) => node.removeAttribute(name));
+  });
+}
+
+/**
+ * Returns the cells of a tab row: { name, image, text }.
+ * In Universal Editor the cells are found by their instrumentation (data-aue-prop /
+ * data-richtext-prop), so a new tab with empty fields still maps correctly.
+ * On publish the order of the model fields is used: tabname, image, text.
+ */
+function getCells(row) {
+  const cells = [...row.children];
+  const cellOf = (selector) => {
+    const el = row.querySelector(selector);
+    return el ? cells.find((cell) => cell === el || cell.contains(el)) : undefined;
+  };
+  const name = cellOf('[data-aue-prop="tabname"]') || cells[0];
+  const image = cellOf('[data-aue-prop="image"]')
+    || cells.find((cell) => cell !== name && cell.querySelector('picture, img'))
+    || (cells.length > 2 ? cells[1] : undefined);
+  const text = cellOf('[data-richtext-prop="text"], [data-aue-prop="text"]')
+    || cells.filter((cell) => cell !== name && cell !== image).pop();
+  return { name, image, text };
+}
+
+/** Wraps loose inline content in a <p> by moving nodes, so instrumentation is kept. */
+function wrapInlineContent(cell) {
+  if (!cell || !cell.textContent.trim()) return;
+  if (cell.querySelector('p, h1, h2, h3, h4, h5, h6, ul, ol, div, picture')) return;
+  const p = document.createElement('p');
+  p.append(...cell.childNodes);
+  cell.append(p);
 }
 
 export default async function decorate(block) {
-  // section を取得（親にあたる要素）
+  tabsBlockCount += 1;
+  const blockId = `tabs-${tabsBlockCount}`;
   const section = block.closest('.section');
-  // ==== 変更1: 以前の選択状態を section.dataset に保持 ====
-  const prevSelectedId = section?.dataset.selectedTabId;
-  console.log('prevSelectedId:', prevSelectedId);
 
-  // build tablist
   const tablist = document.createElement('div');
   tablist.className = 'tabs-list';
   tablist.setAttribute('role', 'tablist');
 
-  // decorate tabs and tabpanels
-  const tabs = [...block.children].map((child) => child.firstElementChild);
-  tabs.forEach((tab, i) => {
-    const id = toClassName(tab.textContent);
+  const tabs = [...block.children].map((row, i) => {
+    const { name, image, text } = getCells(row);
+    const id = `${blockId}-panel-${i + 1}`;
 
-    // decorate tabpanel
-    const tabpanel = block.children[i];
-    tabpanel.className = 'tabs-panel';
-    tabpanel.id = `tabpanel-${id}`;
-    tabpanel.setAttribute('aria-hidden', !!i);
-    tabpanel.setAttribute('aria-labelledby', `tab-${id}`);
-    tabpanel.setAttribute('role', 'tabpanel');
-    if (!hasWrapper(tabpanel.lastElementChild)) {
-      tabpanel.lastElementChild.innerHTML = `<p>${tabpanel.lastElementChild.innerHTML}</p>`;
-    }
-
-    // build tab button
+    // Tab button: copy the label only. If the instrumentation of the "tabname" cell were
+    // copied, UE would save the value onto the Tabs block instead of the Tab item.
     const button = document.createElement('button');
     button.className = 'tabs-tab';
     button.id = `tab-${id}`;
-    button.innerHTML = tab.innerHTML;
-    button.setAttribute('aria-controls', `tabpanel-${id}`);
-
-    // ==== 変更2: 以前の選択を優先。なければ先頭タブ ====
-    const isSelected = prevSelectedId ? (button.id === prevSelectedId) : (i === 0);
-    button.setAttribute('aria-selected', isSelected);
+    button.type = 'button';
     button.setAttribute('role', 'tab');
-    button.setAttribute('type', 'button');
+    button.setAttribute('aria-controls', id);
+    if (name) {
+      button.innerHTML = name.innerHTML;
+      stripInstrumentation(button);
+      name.remove();
+    }
+    if (!button.textContent.trim()) button.textContent = `Tab ${i + 1}`;
 
-    // ==== 変更3: 初期パネル表示も更新 ====
-    tabpanel.setAttribute('aria-hidden', !isSelected);
-
-    button.addEventListener('click', () => {
-      block.querySelectorAll('[role=tabpanel]').forEach((panel) => {
-        panel.setAttribute('aria-hidden', true);
-      });
-      tablist.querySelectorAll('button').forEach((btn) => {
-        btn.setAttribute('aria-selected', false);
-      });
-      tabpanel.setAttribute('aria-hidden', false);
-      button.setAttribute('aria-selected', true);
-
-      // ==== 変更4: 選択状態を section.dataset に保存 ====
-      if (section) {
-        section.dataset.selectedTabId = button.id;
-        console.log('saved selectedTabId:', section.dataset.selectedTabId);
-      }
-    });
+    // Tab panel: the row itself, so the Tab item instrumentation stays where UE expects it.
+    row.className = 'tabs-panel';
+    row.id = id;
+    row.setAttribute('role', 'tabpanel');
+    row.setAttribute('aria-labelledby', button.id);
+    image?.classList.add('tabs-panel-image');
+    text?.classList.add('tabs-panel-text');
+    wrapInlineContent(text);
 
     tablist.append(button);
-    tab.remove();
+    // In UE the item resource is stable across re-renders, so use it to remember the selection.
+    return { button, panel: row, key: row.dataset.aueResource || id };
+  });
+
+  const select = (index) => {
+    tabs.forEach(({ button, panel }, i) => {
+      button.setAttribute('aria-selected', i === index);
+      panel.setAttribute('aria-hidden', i !== index);
+    });
+    if (section && tabs[index]) section.dataset.tabsSelected = tabs[index].key;
+  };
+
+  tabs.forEach(({ button }, i) => button.addEventListener('click', () => select(i)));
+
+  // keep the selected tab when UE re-renders the block after an edit
+  const prevIndex = tabs.findIndex(({ key }) => key === section?.dataset.tabsSelected);
+  select(prevIndex >= 0 ? prevIndex : 0);
+
+  // Universal Editor: open the tab whose item is selected in the content tree
+  block.addEventListener('aue:ui-select', (event) => {
+    const { resource, selected } = event.detail || {};
+    if (!selected) return;
+    const index = tabs.findIndex(({ panel }) => panel.dataset.aueResource === resource);
+    if (index >= 0) select(index);
   });
 
   block.prepend(tablist);

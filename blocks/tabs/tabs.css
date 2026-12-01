@@ -77,3 +77,8 @@
     display: flex;
     gap: 10px;
   }
+
+/* no image selected: let the text use the full width */
+.tabs .tabs-panel > .tabs-panel-image:empty {
+  display: none;
+}
