@@ -75,16 +75,19 @@ function addEditablePlaceholders(row, cells) {
     row.prepend(image);
   }
   // only an empty cell gets the placeholder; never replace an image that is already there
-  if (!image.querySelector('img') && !image.textContent.trim()) {
-    const img = document.createElement('img');
+  let img = image.querySelector('img');
+  if (!img && !image.textContent.trim()) {
+    img = document.createElement('img');
     img.alt = '';
     img.className = 'tabs-placeholder-image';
-    if (!image.matches('[data-aue-prop]')) {
-      img.dataset.aueProp = 'image';
-      img.dataset.aueType = 'media';
-      img.dataset.aueLabel = 'Image';
-    }
     image.replaceChildren(img);
+  }
+  // A default image from the template can come without instrumentation; without it the
+  // image is missing from the content tree and cannot be changed in the canvas.
+  if (img && !image.matches('[data-aue-prop]') && !image.querySelector('[data-aue-prop]')) {
+    img.dataset.aueProp = 'image';
+    img.dataset.aueType = 'media';
+    img.dataset.aueLabel = 'Image';
   }
   if (!text) {
     text = document.createElement('div');
