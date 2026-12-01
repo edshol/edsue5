@@ -24,7 +24,8 @@
             "resourceType": "core/franklin/components/block/v1/block/item",
             "template": {
               "name": "Tab",
-              "model": "tab"
+              "model": "tab",
+              "tabname": "New Tab"
             }
           }
         }
@@ -39,7 +40,8 @@
           "component": "text",
           "name": "tabname",
           "label": "Tab Name",
-          "description": "The label shown for this Tab"
+          "description": "The label shown for this Tab",
+          "valueType": "string"
         },
         {
           "component": "reference",
