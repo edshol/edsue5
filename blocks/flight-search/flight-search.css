@@ -1,0 +1,300 @@
+/*
+ * Flight Search（フライト検索）ブロックの見た目
+ * ・.fs-tabs    … Book a flight / Redeem Flight のタブ
+ * ・.fs-row     … 出発地・到着地・日付・人数・検索ボタン
+ * ・.fs-options … プロモコード・Express Booking
+ * ・.fs-info    … Redeem の案内メッセージ（青い帯）
+ * ・.fs-enrich  … Enrich のメッセージ（ベージュの帯）
+ */
+.flight-search {
+  --fs-navy: #1b3d6e;
+  --fs-border: #d7dde5;
+  --fs-field-bg: #f4f6f9;
+  --fs-info-bg: #dcefff;
+  --fs-enrich-bg: #f3ead9;
+  --fs-error: #c62828;
+
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 24px 20px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 20px rgb(0 0 0 / 10%);
+  font-size: var(--body-font-size-xs);
+}
+
+/* Enable Glass design：すけたガラスのような見た目 */
+.flight-search.glass {
+  background: rgb(255 255 255 / 78%);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgb(255 255 255 / 60%);
+}
+
+/* 予約の種類のタブ */
+.flight-search .fs-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--fs-border);
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.flight-search .fs-tab {
+  margin: 0;
+  padding: 8px 2px 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--text-color);
+  font-size: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.flight-search .fs-tab[aria-selected="true"] {
+  border-bottom-color: var(--fs-navy);
+  color: var(--fs-navy);
+}
+
+/* Redeem：航空会社のラジオボタン */
+.flight-search .fs-airline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+
+.flight-search .fs-airline label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* 入力欄のならび */
+.flight-search .fs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.flight-search .fs-field {
+  display: flex;
+  flex: 1 1 140px;
+  flex-direction: column;
+  padding: 6px 14px;
+  border-radius: 28px;
+  background: var(--fs-field-bg);
+}
+
+.flight-search .fs-field label {
+  color: #6b7785;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.flight-search .fs-field input,
+.flight-search .fs-field select {
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--fs-navy);
+  font: inherit;
+  font-weight: 600;
+}
+
+.flight-search .fs-field input[aria-invalid="true"] {
+  outline: 2px solid var(--fs-error);
+  border-radius: 4px;
+}
+
+.flight-search .fs-swap {
+  align-self: center;
+  margin: 0;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--fs-navy);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.flight-search .fs-submit {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 14px 32px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--fs-navy);
+  color: #fff;
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Express Booking の注意書き */
+.flight-search .fs-note {
+  margin: 8px 0 0;
+  color: #6b7785;
+  font-size: 14px;
+}
+
+/* Redeem の案内メッセージ（青い帯） */
+.flight-search .fs-info {
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--fs-info-bg);
+  font-size: 14px;
+}
+
+.flight-search .fs-info p {
+  margin: 0;
+}
+
+/* プロモコード・Express Booking */
+.flight-search .fs-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 24px;
+  margin-top: 12px;
+}
+
+.flight-search .fs-option {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.flight-search .fs-option > label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.flight-search .fs-promo input {
+  padding: 6px 12px;
+  border: 1px solid var(--fs-border);
+  border-radius: 16px;
+  font: inherit;
+  text-transform: uppercase;
+}
+
+.flight-search .fs-promo input[aria-invalid="true"] {
+  border-color: var(--fs-error);
+}
+
+.flight-search .fs-error {
+  margin: 4px 0 0;
+  color: var(--fs-error);
+  font-size: 13px;
+}
+
+/* ⓘ ボタンと説明（ツールチップ） */
+.flight-search .fs-tip-button {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fs-navy);
+  color: #fff;
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.flight-search .fs-tip {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 2;
+  width: 280px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--fs-navy);
+  color: #fff;
+  font-size: 13px;
+}
+
+.flight-search .fs-tip p {
+  margin: 0;
+}
+
+/* Enrich のメッセージ（ベージュの帯） */
+.flight-search .fs-enrich {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--fs-enrich-bg);
+  font-size: 13px;
+}
+
+.flight-search .fs-enrich p {
+  margin: 0;
+}
+
+.flight-search .fs-enrich a {
+  color: inherit;
+  font-weight: 700;
+}
+
+/* デモ用：検索した内容 */
+.flight-search .fs-result {
+  margin: 12px 0 0;
+  padding: 8px 16px;
+  border: 1px dashed var(--fs-navy);
+  border-radius: 8px;
+  color: var(--fs-navy);
+  font-size: 14px;
+}
+
+.flight-search [hidden] {
+  display: none !important;
+}
+
+/* スマホ：入力欄をたてにならべます */
+@media (width < 900px) {
+  .flight-search {
+    padding: 12px 16px 16px;
+  }
+
+  .flight-search .fs-field,
+  .flight-search .fs-submit {
+    flex-basis: 100%;
+  }
+
+  .flight-search .fs-options {
+    justify-content: flex-start;
+  }
+
+  /* Hide in Mobile（UE の中では、編集できるように見せたままにします） */
+  .flight-search.hide-mobile:not(.fs-author) {
+    display: none;
+  }
+}
+
+/* Hide in Desktop（UE の中では、編集できるように見せたままにします） */
+@media (width >= 900px) {
+  .flight-search.hide-desktop:not(.fs-author) {
+    display: none;
+  }
+}
+
+/* UE の中で「かくす」設定になっているときは、点線で知らせます */
+.flight-search.fs-author.hide-desktop,
+.flight-search.fs-author.hide-mobile {
+  outline: 2px dashed #999;
+}

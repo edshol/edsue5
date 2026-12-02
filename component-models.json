@@ -210,6 +210,176 @@
     ]
   },
   {
+    "id": "flight-search",
+    "fields": [
+      {
+        "component": "tab",
+        "name": "tabGeneral",
+        "label": "General"
+      },
+      {
+        "component": "boolean",
+        "name": "glassDesign",
+        "label": "Enable Glass design",
+        "valueType": "boolean",
+        "description": "Translucent (glass) look for the search box"
+      },
+      {
+        "component": "boolean",
+        "name": "hideDesktop",
+        "label": "Hide in Desktop",
+        "valueType": "boolean",
+        "description": "Hide the search box on desktop (it stays visible in the editor)"
+      },
+      {
+        "component": "boolean",
+        "name": "hideMobile",
+        "label": "Hide in Mobile",
+        "valueType": "boolean",
+        "description": "Hide the search box on mobile (it stays visible in the editor)"
+      },
+      {
+        "component": "text",
+        "name": "searchUrl",
+        "label": "Search URL",
+        "valueType": "string",
+        "description": "Booking page opened by Search. Placeholders: {type} (book / redeem), {airline} (mh / ow), {from}, {to}, {depart}, {return}, {adults}, {promo}, {express}. Leave empty to only show the search summary (demo)."
+      },
+      {
+        "component": "text",
+        "name": "loginCookie",
+        "label": "Logged-in cookie name",
+        "valueType": "string",
+        "description": "If this cookie exists, the visitor is treated as logged in and the Enrich message is hidden. Leave empty to always show it."
+      },
+      {
+        "component": "tab",
+        "name": "tabBook",
+        "label": "Book Flight"
+      },
+      {
+        "component": "text",
+        "name": "bookLabel",
+        "label": "Book Flight Label",
+        "valueType": "string",
+        "required": true
+      },
+      {
+        "component": "text",
+        "name": "searchLabel",
+        "label": "Search Button Label",
+        "valueType": "string",
+        "required": true
+      },
+      {
+        "component": "boolean",
+        "name": "expressBooking",
+        "label": "Turn on Express Booking",
+        "valueType": "boolean",
+        "description": "Shows the Express Booking checkbox. When a visitor ticks it, the booking is for 1 adult only."
+      },
+      {
+        "component": "text",
+        "name": "expressLabel",
+        "label": "Express Booking Checkbox Label",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "expressTooltip",
+        "label": "Express Booking Tooltip Description",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "passengerNote",
+        "label": "Passenger Note (Express Booking)",
+        "valueType": "string",
+        "description": "Shown next to the passenger field while Express Booking is ticked"
+      },
+      {
+        "component": "boolean",
+        "name": "hidePromo",
+        "label": "Hide Promo Code Field",
+        "valueType": "boolean"
+      },
+      {
+        "component": "text",
+        "name": "promoLabel",
+        "label": "Promo Code Label",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "promoPlaceholder",
+        "label": "Promo Code Placeholder",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "promoError",
+        "label": "Promo Code Error Message",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "enrichMessage",
+        "label": "Enrich Message (not logged in)",
+        "valueType": "string",
+        "description": "Message bar under the search box for visitors who are not logged in. Leave empty to hide it."
+      },
+      {
+        "component": "tab",
+        "name": "tabRedeem",
+        "label": "Redeem Flight"
+      },
+      {
+        "component": "boolean",
+        "name": "hideRedeem",
+        "label": "Hide Redeem Flight",
+        "valueType": "boolean"
+      },
+      {
+        "component": "text",
+        "name": "redeemLabel",
+        "label": "Redeem Flight Label",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "name": "mhLabel",
+        "label": "Malaysia Airlines Label",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "mhMessage",
+        "label": "Malaysia Airlines Message",
+        "valueType": "string",
+        "description": "Info message shown while Malaysia Airlines is selected"
+      },
+      {
+        "component": "boolean",
+        "name": "hideOneworld",
+        "label": "Hide oneworld Alliance",
+        "valueType": "boolean"
+      },
+      {
+        "component": "text",
+        "name": "owLabel",
+        "label": "oneworld Alliance Label",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "owMessage",
+        "label": "oneworld Alliance Message",
+        "valueType": "string",
+        "description": "Info message shown while oneworld Alliance is selected"
+      }
+    ]
+  },
+  {
     "id": "fragment",
     "fields": [
       {
