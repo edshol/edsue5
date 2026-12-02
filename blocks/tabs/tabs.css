@@ -127,3 +127,14 @@
   padding: 8px;
   color: #777;
 }
+
+/*
+ * レイアウトの切りかえ（Tabs ブロックの「Layout」でえらびます）
+ * ・Image left, text right（ふつう）… 左に画像、右に本文
+ * ・Text left, image right           … ブロックに「image-right」がつき、左右が反対になります
+ * HTML の順番は変えずに、ならべる向きだけを反対（row-reverse）にしています。
+ */
+.tabs.image-right .tabs-panel,
+.tabs.image-right .tabs-panel[aria-hidden="false"] {
+  flex-direction: row-reverse;
+}

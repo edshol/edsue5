@@ -358,6 +358,29 @@
     ]
   },
   {
+    "id": "tabs",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "value": "",
+        "label": "Layout",
+        "description": "Where the image is shown in each tab",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Image left, text right",
+            "value": ""
+          },
+          {
+            "name": "Text left, image right",
+            "value": "image-right"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "tab",
     "fields": [
       {
