@@ -128,6 +128,39 @@
           }
         },
         {
+          "title": "Flight Search",
+          "id": "flight-search",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Flight Search",
+                  "model": "flight-search",
+                  "key-value": true,
+                  "glassDesign": true,
+                  "searchUrl": "",
+                  "bookLabel": "Book a flight",
+                  "searchLabel": "Search",
+                  "expressBooking": true,
+                  "expressLabel": "Express Booking",
+                  "expressTooltip": "<p>Express Booking takes you straight to the fare selection for one adult.</p>",
+                  "passengerNote": "Express Booking is for solo travellers only. Turn it off to book multiple passengers.",
+                  "promoLabel": "Apply promo code",
+                  "promoPlaceholder": "Enter promo code",
+                  "promoError": "Please enter a valid promo code (3-12 letters or numbers).",
+                  "enrichMessage": "<p>Did you know? Enrich members will get extra 5% off on flight purchase. <a href=\"https://www.malaysiaairlines.com/my/en/enrich-portal/login.html\">Login now</a> to get better fares.</p>",
+                  "redeemLabel": "Redeem Flight",
+                  "mhLabel": "Malaysia Airlines",
+                  "owLabel": "oneworld Alliance",
+                  "mhMessage": "<p>Redeem Malaysia Airlines flights from as low as 2,100 Enrich Points with Enrich Saver! Choose Value, Basic, or Flex fares to travel the way that suits you best.</p>",
+                  "owMessage": "<p>Redeem <strong>one</strong>world flights with Enrich Points! Discover global destinations and enjoy seamless connections with leading airline partners.</p>"
+                }
+              }
+            }
+          }
+        },
+        {
           "title": "Fragment",
           "id": "fragment",
           "plugins": {
