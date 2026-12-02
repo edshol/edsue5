@@ -59,6 +59,7 @@ function readConfig(block) {
     glassDesign: bool('glassDesign'),
     hideDesktop: bool('hideDesktop'),
     hideMobile: bool('hideMobile'),
+    overlapAbove: bool('overlapAbove'),
     searchUrl: text('searchUrl'),
     loginCookie: text('loginCookie'),
     bookLabel: text('bookLabel', 'Book a flight'),
@@ -102,24 +103,177 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+/*
+ * ── UE でも動くチェックボックス・ラジオボタン ──
+ * UE の編集モードでは、ページのクリックが「えらぶ操作」として横取りされ、
+ * ふつうのチェックボックス（<input type="checkbox">）の オン/オフ が止められてしまいます。
+ * ボタンのクリックは止められないので、ボタンで作って、役割（role）だけチェックボックスにします。
+ */
+function toggleButton(role, label, checked = false) {
+  const button = el(
+    'button',
+    {
+      type: 'button', role, className: `fs-${role}`, 'aria-checked': String(checked),
+    },
+    el('span', { className: 'fs-mark', 'aria-hidden': 'true' }),
+    el('span', { text: label }),
+  );
+  return button;
+}
+const isOn = (button) => button?.getAttribute('aria-checked') === 'true';
+const setOn = (button, on) => button?.setAttribute('aria-checked', String(on));
+
+/*
+ * ── 英語のカレンダー ──
+ * ブラウザの日付入力（<input type="date">）は、パソコンの言語で「年/月/日」と出てしまうので、
+ * 英語で表示する小さなカレンダーを自分で作ります。
+ */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+  'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+const pad = (n) => String(n).padStart(2, '0');
+const toIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromIso = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+// 例：2026-12-15 → "15 Dec 2026"
+const formatDate = (iso) => {
+  const d = fromIso(iso);
+  return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
+};
+
+let openCalendar = null; // 開いているカレンダー（1つだけ開くように）
+
+function datePicker(id, label, placeholder, getMin, onPick) {
+  const state = { value: '', year: 0, month: 0 };
+  const labelEl = el('span', { className: 'fs-label', id: `${id}-label`, text: label });
+  const button = el('button', {
+    type: 'button', className: 'fs-date-button', id, 'aria-haspopup': 'dialog', 'aria-expanded': 'false',
+  });
+  const title = el('span', { className: 'fs-cal-title', 'aria-live': 'polite' });
+  const prev = el('button', {
+    type: 'button', className: 'fs-cal-nav', 'aria-label': 'Previous month', text: '‹',
+  });
+  const next = el('button', {
+    type: 'button', className: 'fs-cal-nav', 'aria-label': 'Next month', text: '›',
+  });
+  const grid = el('div', { className: 'fs-cal-grid', role: 'grid' });
+  const calendar = el(
+    'div',
+    {
+      className: 'fs-calendar', role: 'dialog', 'aria-label': `${label} date`, hidden: true,
+    },
+    el('div', { className: 'fs-cal-head' }, prev, title, next),
+    grid,
+  );
+  const wrap = el('div', { className: 'fs-field fs-field-date' }, labelEl, button, calendar);
+
+  const showValue = () => {
+    button.textContent = state.value ? formatDate(state.value) : placeholder;
+    button.classList.toggle('fs-empty', !state.value);
+    button.setAttribute('aria-label', `${label}: ${state.value ? formatDate(state.value) : 'not selected'}`);
+  };
+
+  const drawMonth = () => {
+    title.textContent = `${MONTHS[state.month]} ${state.year}`;
+    const min = getMin();
+    const first = new Date(state.year, state.month, 1);
+    const lead = (first.getDay() + 6) % 7; // 月曜はじまり
+    const days = new Date(state.year, state.month + 1, 0).getDate();
+    grid.replaceChildren(...WEEKDAYS.map((w) => el('span', { className: 'fs-cal-weekday', text: w })));
+    for (let i = 0; i < lead; i += 1) grid.append(el('span'));
+    for (let d = 1; d <= days; d += 1) {
+      const iso = toIso(new Date(state.year, state.month, d));
+      const day = el('button', {
+        type: 'button',
+        className: 'fs-cal-day',
+        'data-date': iso,
+        'aria-label': `${d} ${MONTHS[state.month]} ${state.year}`,
+        'aria-pressed': String(iso === state.value),
+        disabled: iso < min,
+        text: String(d),
+      });
+      grid.append(day);
+    }
+    // 今日より前の月にはもどれないようにします
+    prev.disabled = toIso(new Date(state.year, state.month, 0)) < min;
+  };
+
+  const close = () => {
+    calendar.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    if (openCalendar === close) openCalendar = null;
+  };
+  const open = () => {
+    if (openCalendar) openCalendar();
+    const base = fromIso(state.value || getMin());
+    state.year = base.getFullYear();
+    state.month = base.getMonth();
+    drawMonth();
+    calendar.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    openCalendar = close;
+    (grid.querySelector('[aria-pressed="true"]') || grid.querySelector('.fs-cal-day:not([disabled])'))?.focus();
+  };
+
+  button.addEventListener('click', () => (calendar.hidden ? open() : close()));
+  const move = (step) => {
+    const d = new Date(state.year, state.month + step, 1);
+    state.year = d.getFullYear();
+    state.month = d.getMonth();
+    drawMonth();
+  };
+  prev.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  grid.addEventListener('click', (e) => {
+    const day = e.target.closest('.fs-cal-day');
+    if (!day || day.disabled) return;
+    state.value = day.dataset.date;
+    showValue();
+    close();
+    button.focus();
+    onPick?.(state.value);
+  });
+  calendar.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      close();
+      button.focus();
+    }
+  });
+  showValue();
+
+  return {
+    element: wrap,
+    get value() { return state.value; },
+    set value(v) {
+      state.value = v;
+      showValue();
+    },
+    contains: (node) => wrap.contains(node),
+    close,
+  };
+}
+
 /** 入力欄（ラベルつき） */
-function field(name, label, input) {
+function field(id, name, label, input) {
   input.name = name;
-  input.id = `${field.prefix}-${name}`;
-  return el('div', { className: `fs-field fs-field-${name}` }, el('label', { for: input.id, text: label }), input);
+  input.id = `${id}-${name}`;
+  return el('div', { className: `fs-field fs-field-${name}` }, el('label', { className: 'fs-label', for: input.id, text: label }), input);
 }
 
 let blockCount = 0;
 
 export default async function decorate(block) {
   blockCount += 1;
-  field.prefix = `fs${blockCount}`;
+  const id = `fs${blockCount}`;
   const cfg = readConfig(block);
   const loggedIn = hasCookie(cfg.loginCookie);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toIso(new Date());
 
   // ── 見た目のオプション（ブロックに名前をつけて、CSS で切りかえ） ──
   block.classList.toggle('glass', cfg.glassDesign);
+  block.classList.toggle('overlap', cfg.overlapAbove);
   block.classList.toggle('hide-desktop', cfg.hideDesktop);
   block.classList.toggle('hide-mobile', cfg.hideMobile);
   // UE の中では、かくす設定にしていても見えるようにします（編集できるように）
@@ -129,21 +283,22 @@ export default async function decorate(block) {
   const types = [{ id: 'book', label: cfg.bookLabel }];
   if (!cfg.hideRedeem) types.push({ id: 'redeem', label: cfg.redeemLabel });
   const tablist = el('div', { className: 'fs-tabs', role: 'tablist' });
-  types.forEach(({ id, label }) => {
+  types.forEach((type) => {
     tablist.append(el('button', {
-      type: 'button', role: 'tab', className: 'fs-tab', 'data-type': id, text: label,
+      type: 'button', role: 'tab', className: 'fs-tab', 'data-type': type.id, text: type.label,
     }));
   });
 
-  // ── Redeem：航空会社のえらびかた ──
+  // ── Redeem：航空会社のえらびかた（Malaysia Airlines / oneworld Alliance） ──
   const airlines = [{ id: 'mh', label: cfg.mhLabel }];
   if (!cfg.hideOneworld) airlines.push({ id: 'ow', label: cfg.owLabel });
-  const airlineGroup = el('div', { className: 'fs-airline', role: 'radiogroup', 'data-show': 'redeem' });
-  airlines.forEach(({ id, label }, i) => {
-    const radio = el('input', {
-      type: 'radio', name: 'airline', value: id, id: `${field.prefix}-airline-${id}`, checked: i === 0,
-    });
-    airlineGroup.append(el('label', { for: radio.id }, radio, el('span', { text: label })));
+  const airlineGroup = el('div', {
+    className: 'fs-airline', role: 'radiogroup', 'aria-label': cfg.redeemLabel, 'data-show': 'redeem',
+  });
+  airlines.forEach((airline, i) => {
+    const radio = toggleButton('radio', airline.label, i === 0);
+    radio.dataset.airline = airline.id;
+    airlineGroup.append(radio);
   });
 
   // ── 出発地・到着地・日付・人数・検索ボタン ──
@@ -157,8 +312,11 @@ export default async function decorate(block) {
   const swap = el('button', {
     type: 'button', className: 'fs-swap', 'aria-label': 'Swap departure and destination', text: '⇄',
   });
-  const depart = el('input', { type: 'date', min: today });
-  const ret = el('input', { type: 'date', min: today });
+  const depart = datePicker(`${id}-depart`, 'Depart', 'Select a date', () => today, (value) => {
+    // eslint-disable-next-line no-use-before-define
+    if (ret.value && ret.value < value) ret.value = ''; // 帰りが行きより前なら消します
+  });
+  const ret = datePicker(`${id}-return`, 'Return', 'Select a date', () => depart.value || today);
   const adults = el('select');
   for (let n = 1; n <= 9; n += 1) adults.append(el('option', { value: n, text: `${n} Adult${n > 1 ? 's' : ''}` }));
   const submit = el('button', { type: 'submit', className: 'fs-submit', text: cfg.searchLabel });
@@ -166,12 +324,12 @@ export default async function decorate(block) {
   const row = el(
     'div',
     { className: 'fs-row' },
-    field('from', 'From', from),
+    field(id, 'from', 'From', from),
     swap,
-    field('to', 'To', to),
-    field('depart', 'Depart', depart),
-    field('return', 'Return', ret),
-    field('adults', 'Passengers', adults),
+    field(id, 'to', 'To', to),
+    depart.element,
+    ret.element,
+    field(id, 'adults', 'Passengers', adults),
     submit,
   );
 
@@ -190,39 +348,32 @@ export default async function decorate(block) {
   let promoCheck;
   let promoInput;
   let promoErr;
+  let promoBox;
   if (!cfg.hidePromo) {
-    promoCheck = el('input', { type: 'checkbox', id: `${field.prefix}-use-promo` });
+    promoCheck = toggleButton('checkbox', cfg.promoLabel);
     promoInput = el('input', {
       type: 'text', name: 'promo', placeholder: cfg.promoPlaceholder, 'aria-label': cfg.promoLabel, maxlength: 12,
     });
     promoErr = el('p', {
-      className: 'fs-error', role: 'alert', id: `${field.prefix}-promo-error`, hidden: true, text: cfg.promoError,
+      className: 'fs-error', role: 'alert', id: `${id}-promo-error`, hidden: true, text: cfg.promoError,
     });
-    const promoBox = el('div', { className: 'fs-promo', hidden: true }, promoInput, promoErr);
-    promoCheck.addEventListener('change', () => {
-      promoBox.hidden = !promoCheck.checked;
-      if (promoCheck.checked) promoInput.focus();
+    promoBox = el('div', { className: 'fs-promo', hidden: true }, promoInput, promoErr);
+    promoCheck.addEventListener('click', () => {
+      setOn(promoCheck, !isOn(promoCheck));
+      promoBox.hidden = !isOn(promoCheck);
+      if (isOn(promoCheck)) promoInput.focus();
       else promoErr.hidden = true;
     });
-    options.append(el(
-      'div',
-      { className: 'fs-option' },
-      el('label', { for: promoCheck.id }, promoCheck, el('span', { text: cfg.promoLabel })),
-      promoBox,
-    ));
+    options.append(el('div', { className: 'fs-option' }, promoCheck, promoBox));
   }
 
   let expressCheck;
   if (cfg.expressBooking) {
-    expressCheck = el('input', { type: 'checkbox', id: `${field.prefix}-express`, name: 'express' });
-    const option = el(
-      'div',
-      { className: 'fs-option' },
-      el('label', { for: expressCheck.id }, expressCheck, el('span', { text: cfg.expressLabel })),
-    );
+    expressCheck = toggleButton('checkbox', cfg.expressLabel);
+    const option = el('div', { className: 'fs-option' }, expressCheck);
     if (cfg.expressTooltip) {
-      // ⓘ を押す（またはマウスをのせる）と説明が出ます
-      const tipId = `${field.prefix}-express-tip`;
+      // ⓘ を押すと説明が出ます
+      const tipId = `${id}-express-tip`;
       const tipBtn = el('button', {
         type: 'button', className: 'fs-tip-button', 'aria-label': `About ${cfg.expressLabel}`, 'aria-expanded': 'false', 'aria-controls': tipId, text: 'i',
       });
@@ -235,10 +386,10 @@ export default async function decorate(block) {
       });
       option.append(tipBtn, tip);
     }
-    // チェックすると「大人1人」に固定し、注意書きを出します
-    // （人数欄のロックと注意書きの出し入れは、下の render がまとめてやります）
-    expressCheck.addEventListener('change', () => {
-      if (expressCheck.checked) adults.value = '1';
+    // チェックすると「大人1人」に固定し、注意書きを出します（出し入れは render がまとめてやります）
+    expressCheck.addEventListener('click', () => {
+      setOn(expressCheck, !isOn(expressCheck));
+      if (isOn(expressCheck)) adults.value = '1';
       // eslint-disable-next-line no-use-before-define
       render();
     });
@@ -262,18 +413,21 @@ export default async function decorate(block) {
       tab.setAttribute('aria-selected', String(tab.dataset.type === state.type));
     });
     form.querySelectorAll('[data-show]').forEach((part) => {
-      // fs-note は Express Booking のチェックで出し入れするので、ここではタブの切りかえだけ見ます
+      // fs-note は Express Booking のチェックでも出し入れします
       if (part === note) {
-        part.hidden = state.type !== 'book' || !expressCheck?.checked;
+        part.hidden = state.type !== 'book' || !isOn(expressCheck);
         return;
       }
       part.hidden = part.dataset.show !== state.type;
+    });
+    airlineGroup.querySelectorAll('.fs-radio').forEach((radio) => {
+      setOn(radio, radio.dataset.airline === state.airline);
     });
     const message = state.airline === 'ow' ? cfg.owMessage : cfg.mhMessage;
     info.innerHTML = message;
     info.hidden = state.type !== 'redeem' || !message;
     // Express Booking は Book a flight だけ。Redeem では人数を自由にえらべます。
-    adults.disabled = state.type === 'book' && !!expressCheck?.checked;
+    adults.disabled = state.type === 'book' && isOn(expressCheck);
     form.dataset.type = state.type;
   };
 
@@ -284,17 +438,24 @@ export default async function decorate(block) {
     result.hidden = true;
     render();
   });
-  airlineGroup.addEventListener('change', (e) => {
-    state.airline = e.target.value;
+  airlineGroup.addEventListener('click', (e) => {
+    const radio = e.target.closest('.fs-radio');
+    if (!radio) return;
+    state.airline = radio.dataset.airline;
     render();
   });
   swap.addEventListener('click', () => {
     [from.value, to.value] = [to.value, from.value];
   });
+  // カレンダーの外をクリックしたら閉じます
+  document.addEventListener('click', (e) => {
+    [depart, ret].forEach((picker) => {
+      if (!picker.contains(e.target)) picker.close();
+    });
+  });
 
   // ── 検索 ──
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
+  const search = () => {
     result.hidden = true;
     // 出発地・到着地は必須
     const missing = [from, to].find((input) => !input.value.trim());
@@ -304,7 +465,7 @@ export default async function decorate(block) {
       return;
     }
     // プロモコードのチェック（英数字 3〜12 文字）
-    const usePromo = state.type === 'book' && promoCheck?.checked;
+    const usePromo = state.type === 'book' && isOn(promoCheck);
     if (usePromo && !/^[A-Za-z0-9]{3,12}$/.test(promoInput.value.trim())) {
       promoErr.hidden = false;
       promoInput.setAttribute('aria-invalid', 'true');
@@ -324,7 +485,7 @@ export default async function decorate(block) {
       return: ret.value,
       adults: adults.value,
       promo: usePromo ? promoInput.value.trim().toUpperCase() : '',
-      express: state.type === 'book' && expressCheck?.checked ? 'true' : 'false',
+      express: state.type === 'book' && isOn(expressCheck) ? 'true' : 'false',
     };
     // ほかのプログラム（アナリティクスなど）にも知らせます
     block.dispatchEvent(new CustomEvent('mag:flight-search', { bubbles: true, detail: params }));
@@ -337,11 +498,21 @@ export default async function decorate(block) {
     // Search URL がまだないとき（デモ）：検索した内容を表示するだけ
     result.textContent = `Search: ${params.type === 'redeem' ? `Redeem (${params.airline.toUpperCase()})` : 'Book'} `
       + `${params.from} → ${params.to}`
-      + `${params.depart ? `, ${params.depart}` : ''}${params.return ? ` - ${params.return}` : ''}`
+      + `${params.depart ? `, ${formatDate(params.depart)}` : ''}${params.return ? ` - ${formatDate(params.return)}` : ''}`
       + `, ${params.adults} adult(s)`
       + `${params.promo ? `, promo ${params.promo}` : ''}`
       + `${params.express === 'true' ? ', Express Booking' : ''}`;
     result.hidden = false;
+  };
+  // 検索ボタンはクリックで動かします（UE の編集モードでもフォームの送信が止められないように）。
+  // 入力欄で Enter を押したときも、ブラウザがこのボタンのクリックとして扱います。
+  submit.addEventListener('click', (e) => {
+    e.preventDefault();
+    search();
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    search();
   });
 
   block.replaceChildren(tablist, form);
