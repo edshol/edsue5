@@ -222,7 +222,14 @@
         "name": "glassDesign",
         "label": "Enable Glass design",
         "valueType": "boolean",
-        "description": "Translucent (glass) look for the search box"
+        "description": "Translucent frosted-glass look. Best over an image: turn on \"Overlap the image above\" too."
+      },
+      {
+        "component": "boolean",
+        "name": "overlapAbove",
+        "label": "Overlap the image above",
+        "valueType": "boolean",
+        "description": "Pulls the search box up so it sits on the bottom of the image above (e.g. the hero), like the live site"
       },
       {
         "component": "boolean",

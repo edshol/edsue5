@@ -23,11 +23,24 @@
   font-size: var(--body-font-size-xs);
 }
 
-/* Enable Glass design：すけたガラスのような見た目 */
+/*
+ * Enable Glass design：すりガラスのような見た目。
+ * 後ろが白だと違いが分かりにくいので、画像の上に重ねて（.overlap）使うのがおすすめです。
+ */
 .flight-search.glass {
-  background: rgb(255 255 255 / 78%);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgb(255 255 255 / 60%);
+  --fs-field-bg: rgb(255 255 255 / 55%);
+
+  border: 1px solid rgb(255 255 255 / 70%);
+  background: linear-gradient(135deg, rgb(255 255 255 / 55%), rgb(255 255 255 / 30%));
+  box-shadow: 0 8px 32px rgb(15 35 70 / 25%), inset 0 1px 0 rgb(255 255 255 / 80%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+/* Overlap the image above：上の画像（ヒーローなど）の下のほうに重ねて置きます */
+.flight-search.overlap {
+  position: relative;
+  z-index: 2;
+  margin-top: -160px;
 }
 
 /* 予約の種類のタブ */
@@ -37,6 +50,10 @@
   border-bottom: 1px solid var(--fs-border);
   margin-bottom: 16px;
   overflow-x: auto;
+}
+
+.flight-search.glass .fs-tabs {
+  border-bottom-color: rgb(255 255 255 / 70%);
 }
 
 .flight-search .fs-tab {
@@ -66,11 +83,45 @@
   margin-bottom: 12px;
 }
 
-.flight-search .fs-airline label {
-  display: flex;
+/*
+ * チェックボックス・ラジオボタン（UE でも動くように、ボタンで作っています）
+ * .fs-mark が □ や ○ の部分です。
+ */
+.flight-search .fs-checkbox,
+.flight-search .fs-radio {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
   cursor: pointer;
+}
+
+.flight-search .fs-mark {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--fs-navy);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.flight-search .fs-radio .fs-mark {
+  border-radius: 50%;
+}
+
+.flight-search .fs-checkbox[aria-checked="true"] .fs-mark {
+  background: var(--fs-navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+
+.flight-search .fs-radio[aria-checked="true"] .fs-mark {
+  box-shadow: inset 0 0 0 3px #fff;
+  background: var(--fs-navy);
 }
 
 /* 入力欄のならび */
@@ -90,7 +141,7 @@
   background: var(--fs-field-bg);
 }
 
-.flight-search .fs-field label {
+.flight-search .fs-field .fs-label {
   color: #6b7785;
   font-size: 12px;
   font-weight: 600;
@@ -136,6 +187,109 @@
   cursor: pointer;
 }
 
+/* 日付のボタン（押すと英語のカレンダーが開きます） */
+.flight-search .fs-field-date {
+  position: relative;
+}
+
+.flight-search .fs-date-button {
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--fs-navy);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flight-search .fs-date-button.fs-empty {
+  color: #8a96a3;
+}
+
+/* カレンダー */
+.flight-search .fs-calendar {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 3;
+  width: 300px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 20%);
+}
+
+.flight-search .fs-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--fs-navy);
+  font-weight: 700;
+}
+
+.flight-search .fs-cal-nav {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fs-field-bg);
+  color: var(--fs-navy);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.flight-search .fs-cal-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.flight-search .fs-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+
+.flight-search .fs-cal-weekday {
+  padding: 4px 0;
+  color: #8a96a3;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.flight-search .fs-cal-day {
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.flight-search .fs-cal-day:disabled {
+  color: #c5ccd4;
+  cursor: default;
+}
+
+.flight-search .fs-cal-day:hover:not(:disabled) {
+  background: var(--fs-info-bg);
+}
+
+.flight-search .fs-cal-day[aria-pressed="true"] {
+  background: var(--fs-navy);
+  color: #fff;
+}
+
+
 /* Express Booking の注意書き */
 .flight-search .fs-note {
   margin: 8px 0 0;
@@ -171,13 +325,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-}
-
-.flight-search .fs-option > label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
 }
 
 .flight-search .fs-promo input {
@@ -278,6 +425,10 @@
 
   .flight-search .fs-options {
     justify-content: flex-start;
+  }
+
+  .flight-search.overlap {
+    margin-top: -60px;
   }
 
   /* Hide in Mobile（UE の中では、編集できるように見せたままにします） */
