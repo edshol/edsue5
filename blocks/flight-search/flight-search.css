@@ -95,6 +95,10 @@
   margin: 0;
   padding: 2px 0;
   border: 0;
+
+  /* サイト全体のボタンは角が丸く、はみ出しをかくすので、□ や ○ の端が切れないようにもどします */
+  border-radius: 0;
+  overflow: visible;
   background: none;
   color: var(--text-color);
   font: inherit;
@@ -197,10 +201,12 @@
   padding: 2px 0;
   border: 0;
   background: none;
+  border-radius: 0;
   color: var(--fs-navy);
   font: inherit;
   font-weight: 600;
   text-align: left;
+  overflow: visible;
   cursor: pointer;
 }
 
