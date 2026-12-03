@@ -73,6 +73,9 @@ function readConfig(block) {
     promoPlaceholder: text('promoPlaceholder', 'Enter promo code'),
     promoError: text('promoError', 'Please enter a valid promo code.'),
     enrichMessage: html('enrichMessage'),
+    // エディター専用のスイッチ（押すたびに左のタブが切りかわる。公開ページでは使いません）
+    previewBook: bool('previewBook'),
+    previewRedeem: bool('previewRedeem'),
     hideRedeem: bool('hideRedeem'),
     redeemLabel: text('redeemLabel', 'Redeem Flight'),
     mhLabel: text('mhLabel', 'Malaysia Airlines'),
@@ -280,6 +283,9 @@ const savedStates = new Map();
  * ※ UE は「右側のタブをクリックしただけ」のときはページに知らせてくれないので、そのときは切りかわりません。
  */
 const FIELD_TABS = {
+  // 「Show ... in the preview」チェックボックス：オンでもオフでも、押せばそのタブに切りかわります
+  previewBook: { type: 'book' },
+  previewRedeem: { type: 'redeem' },
   bookLabel: { type: 'book' },
   searchLabel: { type: 'book' },
   expressBooking: { type: 'book' },
