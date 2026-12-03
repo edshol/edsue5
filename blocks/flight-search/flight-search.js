@@ -272,6 +272,50 @@ let blockCount = 0;
  */
 const savedStates = new Map();
 
+/*
+ * UE の右側（プロパティ）で項目を書きかえたら、左の見た目のタブもその項目のタブに切りかえます。
+ * 例：「Redeem Flight」タブの mhMessage を書きかえる → 左も Redeem Flight（Malaysia Airlines）になる。
+ * ※ UE は「右側のタブをクリックしただけ」のときはページに知らせてくれないので、
+ *   項目を書きかえたタイミングで切りかえています。
+ */
+const FIELD_TABS = {
+  bookLabel: { type: 'book' },
+  searchLabel: { type: 'book' },
+  expressBooking: { type: 'book' },
+  expressLabel: { type: 'book' },
+  expressTooltip: { type: 'book' },
+  passengerNote: { type: 'book' },
+  hidePromo: { type: 'book' },
+  promoLabel: { type: 'book' },
+  promoPlaceholder: { type: 'book' },
+  promoError: { type: 'book' },
+  enrichMessage: { type: 'book' },
+  hideRedeem: { type: 'redeem' },
+  redeemLabel: { type: 'redeem' },
+  mhLabel: { type: 'redeem', airline: 'mh' },
+  mhMessage: { type: 'redeem', airline: 'mh' },
+  hideOneworld: { type: 'redeem' },
+  owLabel: { type: 'redeem', airline: 'ow' },
+  owMessage: { type: 'redeem', airline: 'ow' },
+};
+
+let followingProperties = false;
+function followPropertyTabs() {
+  if (followingProperties) return;
+  followingProperties = true;
+  // capture（true）にして、ブロックが作り直される前にメモを書きかえます
+  ['aue:content-patch', 'aue:content-update'].forEach((name) => {
+    document.addEventListener(name, (e) => {
+      const request = e.detail?.request || {};
+      const resource = request.target?.resource;
+      const prop = request.patch?.name || request.target?.prop;
+      const tab = FIELD_TABS[prop];
+      if (!resource || !tab) return;
+      savedStates.set(resource, { ...savedStates.get(resource), ...tab });
+    }, true);
+  });
+}
+
 export default async function decorate(block) {
   blockCount += 1;
   const id = `fs${blockCount}`;
@@ -286,6 +330,7 @@ export default async function decorate(block) {
   block.classList.toggle('hide-mobile', cfg.hideMobile);
   // UE の中では、かくす設定にしていても見えるようにします（編集できるように）
   block.classList.toggle('fs-author', isAuthor());
+  if (block.dataset.aueResource) followPropertyTabs();
 
   // ── 予約の種類のタブ（Book a flight / Redeem Flight） ──
   const types = [{ id: 'book', label: cfg.bookLabel }];
