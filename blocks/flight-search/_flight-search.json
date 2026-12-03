@@ -44,27 +44,6 @@
           "label": "General"
         },
         {
-          "component": "radio-group",
-          "name": "previewGeneral",
-          "label": "Show on the left",
-          "valueType": "string",
-          "description": "Editor only: switches the search box on the left. Book = Book a flight, Redeem MH = Redeem Flight (Malaysia Airlines), Redeem OW = Redeem Flight (oneworld Alliance).",
-          "options": [
-            {
-              "name": "Book",
-              "value": "book"
-            },
-            {
-              "name": "Redeem MH",
-              "value": "redeem-mh"
-            },
-            {
-              "name": "Redeem OW",
-              "value": "redeem-ow"
-            }
-          ]
-        },
-        {
           "component": "boolean",
           "name": "glassDesign",
           "label": "Enable Glass design",
@@ -110,27 +89,6 @@
           "component": "tab",
           "name": "tabBook",
           "label": "Book Flight"
-        },
-        {
-          "component": "radio-group",
-          "name": "previewBook",
-          "label": "Show on the left",
-          "valueType": "string",
-          "description": "Editor only: switches the search box on the left. Book = Book a flight, Redeem MH = Redeem Flight (Malaysia Airlines), Redeem OW = Redeem Flight (oneworld Alliance).",
-          "options": [
-            {
-              "name": "Book",
-              "value": "book"
-            },
-            {
-              "name": "Redeem MH",
-              "value": "redeem-mh"
-            },
-            {
-              "name": "Redeem OW",
-              "value": "redeem-ow"
-            }
-          ]
         },
         {
           "component": "text",
@@ -207,27 +165,6 @@
           "component": "tab",
           "name": "tabRedeem",
           "label": "Redeem Flight"
-        },
-        {
-          "component": "radio-group",
-          "name": "previewRedeem",
-          "label": "Show on the left",
-          "valueType": "string",
-          "description": "Editor only: switches the search box on the left. Book = Book a flight, Redeem MH = Redeem Flight (Malaysia Airlines), Redeem OW = Redeem Flight (oneworld Alliance).",
-          "options": [
-            {
-              "name": "Book",
-              "value": "book"
-            },
-            {
-              "name": "Redeem MH",
-              "value": "redeem-mh"
-            },
-            {
-              "name": "Redeem OW",
-              "value": "redeem-ow"
-            }
-          ]
         },
         {
           "component": "boolean",
