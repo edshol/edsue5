@@ -45,21 +45,21 @@
         },
         {
           "component": "radio-group",
-          "name": "previewTab",
-          "label": "Show in the preview",
+          "name": "previewGeneral",
+          "label": "Show on the left",
           "valueType": "string",
-          "description": "Editor only: pick which tab the preview on the left shows. It does not change the published page.",
+          "description": "Editor only: switches the search box on the left. Book = Book a flight, Redeem MH = Redeem Flight (Malaysia Airlines), Redeem OW = Redeem Flight (oneworld Alliance).",
           "options": [
             {
-              "name": "Book a flight",
+              "name": "Book",
               "value": "book"
             },
             {
-              "name": "Redeem Flight - Malaysia Airlines",
+              "name": "Redeem MH",
               "value": "redeem-mh"
             },
             {
-              "name": "Redeem Flight - oneworld Alliance",
+              "name": "Redeem OW",
               "value": "redeem-ow"
             }
           ]
@@ -113,21 +113,21 @@
         },
         {
           "component": "radio-group",
-          "name": "previewTab",
-          "label": "Show in the preview",
+          "name": "previewBook",
+          "label": "Show on the left",
           "valueType": "string",
-          "description": "Editor only: pick which tab the preview on the left shows. It does not change the published page.",
+          "description": "Editor only: switches the search box on the left. Book = Book a flight, Redeem MH = Redeem Flight (Malaysia Airlines), Redeem OW = Redeem Flight (oneworld Alliance).",
           "options": [
             {
-              "name": "Book a flight",
+              "name": "Book",
               "value": "book"
             },
             {
-              "name": "Redeem Flight - Malaysia Airlines",
+              "name": "Redeem MH",
               "value": "redeem-mh"
             },
             {
-              "name": "Redeem Flight - oneworld Alliance",
+              "name": "Redeem OW",
               "value": "redeem-ow"
             }
           ]
@@ -210,21 +210,21 @@
         },
         {
           "component": "radio-group",
-          "name": "previewTab",
-          "label": "Show in the preview",
+          "name": "previewRedeem",
+          "label": "Show on the left",
           "valueType": "string",
-          "description": "Editor only: pick which tab the preview on the left shows. It does not change the published page.",
+          "description": "Editor only: switches the search box on the left. Book = Book a flight, Redeem MH = Redeem Flight (Malaysia Airlines), Redeem OW = Redeem Flight (oneworld Alliance).",
           "options": [
             {
-              "name": "Book a flight",
+              "name": "Book",
               "value": "book"
             },
             {
-              "name": "Redeem Flight - Malaysia Airlines",
+              "name": "Redeem MH",
               "value": "redeem-mh"
             },
             {
-              "name": "Redeem Flight - oneworld Alliance",
+              "name": "Redeem OW",
               "value": "redeem-ow"
             }
           ]
