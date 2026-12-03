@@ -275,8 +275,9 @@ const savedStates = new Map();
 /*
  * UE の右側（プロパティ）で項目を書きかえたら、左の見た目のタブもその項目のタブに切りかえます。
  * 例：「Redeem Flight」タブの mhMessage を書きかえる → 左も Redeem Flight（Malaysia Airlines）になる。
- * ※ UE は「右側のタブをクリックしただけ」のときはページに知らせてくれないので、
- *   項目を書きかえたタイミングで切りかえています。
+ * しくみ：作り直す前の設定（メモ）と、作り直したあとの設定をくらべて、
+ *        変わった項目がどのタブのものかを FIELD_TABS で調べます。
+ * ※ UE は「右側のタブをクリックしただけ」のときはページに知らせてくれないので、そのときは切りかわりません。
  */
 const FIELD_TABS = {
   bookLabel: { type: 'book' },
@@ -299,21 +300,11 @@ const FIELD_TABS = {
   owMessage: { type: 'redeem', airline: 'ow' },
 };
 
-let followingProperties = false;
-function followPropertyTabs() {
-  if (followingProperties) return;
-  followingProperties = true;
-  // capture（true）にして、ブロックが作り直される前にメモを書きかえます
-  ['aue:content-patch', 'aue:content-update'].forEach((name) => {
-    document.addEventListener(name, (e) => {
-      const request = e.detail?.request || {};
-      const resource = request.target?.resource;
-      const prop = request.patch?.name || request.target?.prop;
-      const tab = FIELD_TABS[prop];
-      if (!resource || !tab) return;
-      savedStates.set(resource, { ...savedStates.get(resource), ...tab });
-    }, true);
-  });
+// 前とくらべて変わった項目のうち、どれかのタブのものがあれば、そのタブを返します
+function changedTab(before, after) {
+  if (!before) return null;
+  const changed = Object.keys(FIELD_TABS).find((name) => before[name] !== after[name]);
+  return changed ? FIELD_TABS[changed] : null;
 }
 
 export default async function decorate(block) {
@@ -330,7 +321,6 @@ export default async function decorate(block) {
   block.classList.toggle('hide-mobile', cfg.hideMobile);
   // UE の中では、かくす設定にしていても見えるようにします（編集できるように）
   block.classList.toggle('fs-author', isAuthor());
-  if (block.dataset.aueResource) followPropertyTabs();
 
   // ── 予約の種類のタブ（Book a flight / Redeem Flight） ──
   const types = [{ id: 'book', label: cfg.bookLabel }];
@@ -461,14 +451,16 @@ export default async function decorate(block) {
 
   // ── 切りかえの動き ──
   const resource = block.dataset.aueResource;
-  const saved = (resource && savedStates.get(resource)) || {};
+  const memo = (resource && savedStates.get(resource)) || {};
+  // 右側で書きかえた項目のタブがあれば、そちらを優先します
+  const saved = { ...memo, ...changedTab(memo.cfg, cfg) };
   const state = {
     // メモしてあったタブ・航空会社が、いまも表示されていればそれを使います
     type: types.some((t) => t.id === saved.type) ? saved.type : 'book',
     airline: airlines.some((a) => a.id === saved.airline) ? saved.airline : 'mh',
   };
   const render = () => {
-    if (resource) savedStates.set(resource, { type: state.type, airline: state.airline });
+    if (resource) savedStates.set(resource, { type: state.type, airline: state.airline, cfg });
     tablist.querySelectorAll('.fs-tab').forEach((tab) => {
       tab.setAttribute('aria-selected', String(tab.dataset.type === state.type));
     });
