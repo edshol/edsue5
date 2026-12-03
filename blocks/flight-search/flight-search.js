@@ -264,6 +264,14 @@ function field(id, name, label, input) {
 
 let blockCount = 0;
 
+/*
+ * UE で右側の設定（たとえば Hide oneworld Alliance）を変えると、
+ * ブロックは新しく作り直されて、タブが最初（Book a flight）にもどってしまいます。
+ * そうならないように、「いまどのタブ・どの航空会社をえらんでいるか」を
+ * ブロックの名前（data-aue-resource）ごとにここへメモしておき、作り直したあとに元にもどします。
+ */
+const savedStates = new Map();
+
 export default async function decorate(block) {
   blockCount += 1;
   const id = `fs${blockCount}`;
@@ -407,8 +415,15 @@ export default async function decorate(block) {
   const form = el('form', { className: 'fs-form', novalidate: true }, airlineGroup, row, note, info, options, enrich, result);
 
   // ── 切りかえの動き ──
-  const state = { type: 'book', airline: 'mh' };
+  const resource = block.dataset.aueResource;
+  const saved = (resource && savedStates.get(resource)) || {};
+  const state = {
+    // メモしてあったタブ・航空会社が、いまも表示されていればそれを使います
+    type: types.some((t) => t.id === saved.type) ? saved.type : 'book',
+    airline: airlines.some((a) => a.id === saved.airline) ? saved.airline : 'mh',
+  };
   const render = () => {
+    if (resource) savedStates.set(resource, { type: state.type, airline: state.airline });
     tablist.querySelectorAll('.fs-tab').forEach((tab) => {
       tab.setAttribute('aria-selected', String(tab.dataset.type === state.type));
     });
