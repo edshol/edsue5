@@ -180,10 +180,28 @@ function wrapInlineContent(cell) {
  * ここがスタート地点です。ページを表示するとき（UE で何かを書きかえたときも）、
  * タブの棚ごとに1回よばれます。
  */
+/*
+ * 【UE の中だけ】棚（Tabs）ごとのメモ帳。
+ * UE で何かを書きかえると、棚はまるごと作り直されます。
+ * そこで、作り直す前の「引き出しの住所の一覧」と「それぞれの中身」をメモしておき、
+ * 作り直したあとにくらべて、どの引き出しを開くかを決めます。
+ *  ・新しくふえた引き出し（New Tab・複製）があれば → それを開く（すぐ編集できるように）
+ *  ・中身が書きかわった引き出しがあれば          → それを開く（右側で直したタブが見えるように）
+ *  ・どちらもなければ                            → さっきまで開いていた引き出しを開く
+ */
+const shelfMemos = new Map();
+
 export default async function decorate(block) {
   // この棚の番号を決めます（tabs-1, tabs-2, …）
   tabsBlockCount += 1;
   const blockId = `tabs-${tabsBlockCount}`;
+  // 棚の住所（UE の中だけ）と、作り直す前のメモ
+  const shelfKey = block.dataset.aueResource;
+  const memo = (shelfKey && shelfMemos.get(shelfKey)) || null;
+  // 作りかえる前の、それぞれの引き出しの中身（くらべるために、そのままの形で写しておきます）
+  const contents = Object.fromEntries([...block.children]
+    .filter((row) => row.dataset.aueResource)
+    .map((row) => [row.dataset.aueResource, row.innerHTML]));
   // 棚が入っているセクション。どのタブを開いていたかを、ここにメモしておきます。
   const section = block.closest('.section');
 
@@ -248,25 +266,46 @@ export default async function decorate(block) {
       button.setAttribute('aria-selected', i === index);
       panel.setAttribute('aria-hidden', i !== index);
     });
-    // どのタブを開いたかを、セクションにメモしておきます
+    // どのタブを開いたかを、セクションと棚のメモ帳にメモしておきます
     if (section && tabs[index]) section.dataset.tabsSelected = tabs[index].key;
+    if (shelfKey) {
+      shelfMemos.set(shelfKey, {
+        keys: tabs.map(({ key }) => key), contents, selected: tabs[index]?.key,
+      });
+    }
   };
 
   // 名札をクリックしたら、そのタブを開きます
   tabs.forEach(({ button }, i) => button.addEventListener('click', () => select(i)));
 
   // UE で何かを書きかえると、棚がまるごと作り直されます。
-  // そのとき、メモを見て、さっきまで開いていたタブをもう一度開きます。
-  // メモがなければ、1つめのタブを開きます。
-  const prevIndex = tabs.findIndex(({ key }) => key === section?.dataset.tabsSelected);
-  select(prevIndex >= 0 ? prevIndex : 0);
+  // そのとき、メモ帳を見て、どのタブを開くかを決めます（くわしくは shelfMemos の説明を見てね）。
+  const indexOf = (key) => tabs.findIndex((tab) => tab.key === key);
+  let index = -1;
+  if (memo) {
+    // 1. 新しくふえた引き出し
+    index = tabs.findIndex(({ key }) => !memo.keys.includes(key));
+    // 2. 中身が書きかわった引き出し
+    if (index < 0) {
+      index = tabs.findIndex(({ key }) => key in memo.contents
+        && memo.contents[key] !== contents[key]);
+    }
+    // 3. さっきまで開いていた引き出し
+    if (index < 0) index = indexOf(memo.selected);
+  }
+  // メモ帳がないとき（公開ページなど）は、セクションのメモを見ます。なければ1つめを開きます。
+  if (index < 0) index = indexOf(section?.dataset.tabsSelected);
+  select(index >= 0 ? index : 0);
 
-  // 【UE の中だけ】左のツリーで Tab をえらんだら、そのタブを開きます
+  // 【UE の中だけ】ツリーで Tab をえらんだら、そのタブを開きます。
+  // 知らせ（event）に住所が書いていないときは、知らせが届いた場所から住所を調べます。
   block.addEventListener('aue:ui-select', (event) => {
-    const { resource, selected } = event.detail || {};
-    if (!selected) return;
-    const index = tabs.findIndex(({ panel }) => panel.dataset.aueResource === resource);
-    if (index >= 0) select(index);
+    const { detail = {} } = event;
+    if (detail.selected === false) return;
+    const resource = detail.resource
+      || event.target?.closest?.('.tabs-panel')?.dataset.aueResource;
+    const found = indexOf(resource);
+    if (found >= 0) select(found);
   });
 
   // 名札のならびを、棚のいちばん上に置きます
