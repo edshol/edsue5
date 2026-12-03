@@ -91,6 +91,13 @@
           "label": "Book Flight"
         },
         {
+          "component": "boolean",
+          "name": "previewBook",
+          "label": "Show Book Flight in the preview",
+          "valueType": "boolean",
+          "description": "Editor only: click (on or off) to show this tab in the preview on the left. It does not change the published page."
+        },
+        {
           "component": "text",
           "name": "bookLabel",
           "label": "Book Flight Label",
@@ -165,6 +172,13 @@
           "component": "tab",
           "name": "tabRedeem",
           "label": "Redeem Flight"
+        },
+        {
+          "component": "boolean",
+          "name": "previewRedeem",
+          "label": "Show Redeem Flight in the preview",
+          "valueType": "boolean",
+          "description": "Editor only: click (on or off) to show this tab in the preview on the left. It does not change the published page."
         },
         {
           "component": "boolean",
