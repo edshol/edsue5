@@ -218,6 +218,27 @@
         "label": "General"
       },
       {
+        "component": "radio-group",
+        "name": "previewTab",
+        "label": "Show in the preview",
+        "valueType": "string",
+        "description": "Editor only: pick which tab the preview on the left shows. It does not change the published page.",
+        "options": [
+          {
+            "name": "Book a flight",
+            "value": "book"
+          },
+          {
+            "name": "Redeem Flight - Malaysia Airlines",
+            "value": "redeem-mh"
+          },
+          {
+            "name": "Redeem Flight - oneworld Alliance",
+            "value": "redeem-ow"
+          }
+        ]
+      },
+      {
         "component": "boolean",
         "name": "glassDesign",
         "label": "Enable Glass design",
@@ -265,11 +286,25 @@
         "label": "Book Flight"
       },
       {
-        "component": "boolean",
-        "name": "previewBook",
-        "label": "Show Book Flight in the preview",
-        "valueType": "boolean",
-        "description": "Editor only: click (on or off) to show this tab in the preview on the left. It does not change the published page."
+        "component": "radio-group",
+        "name": "previewTab",
+        "label": "Show in the preview",
+        "valueType": "string",
+        "description": "Editor only: pick which tab the preview on the left shows. It does not change the published page.",
+        "options": [
+          {
+            "name": "Book a flight",
+            "value": "book"
+          },
+          {
+            "name": "Redeem Flight - Malaysia Airlines",
+            "value": "redeem-mh"
+          },
+          {
+            "name": "Redeem Flight - oneworld Alliance",
+            "value": "redeem-ow"
+          }
+        ]
       },
       {
         "component": "text",
@@ -348,11 +383,25 @@
         "label": "Redeem Flight"
       },
       {
-        "component": "boolean",
-        "name": "previewRedeem",
-        "label": "Show Redeem Flight in the preview",
-        "valueType": "boolean",
-        "description": "Editor only: click (on or off) to show this tab in the preview on the left. It does not change the published page."
+        "component": "radio-group",
+        "name": "previewTab",
+        "label": "Show in the preview",
+        "valueType": "string",
+        "description": "Editor only: pick which tab the preview on the left shows. It does not change the published page.",
+        "options": [
+          {
+            "name": "Book a flight",
+            "value": "book"
+          },
+          {
+            "name": "Redeem Flight - Malaysia Airlines",
+            "value": "redeem-mh"
+          },
+          {
+            "name": "Redeem Flight - oneworld Alliance",
+            "value": "redeem-ow"
+          }
+        ]
       },
       {
         "component": "boolean",

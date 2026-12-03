@@ -73,9 +73,8 @@ function readConfig(block) {
     promoPlaceholder: text('promoPlaceholder', 'Enter promo code'),
     promoError: text('promoError', 'Please enter a valid promo code.'),
     enrichMessage: html('enrichMessage'),
-    // エディター専用のスイッチ（押すたびに左のタブが切りかわる。公開ページでは使いません）
-    previewBook: bool('previewBook'),
-    previewRedeem: bool('previewRedeem'),
+    // エディター専用：「Show in the preview」で選んだタブ（公開ページでは使いません）
+    previewTab: text('previewTab'),
     hideRedeem: bool('hideRedeem'),
     redeemLabel: text('redeemLabel', 'Redeem Flight'),
     mhLabel: text('mhLabel', 'Malaysia Airlines'),
@@ -283,9 +282,6 @@ const savedStates = new Map();
  * ※ UE は「右側のタブをクリックしただけ」のときはページに知らせてくれないので、そのときは切りかわりません。
  */
 const FIELD_TABS = {
-  // 「Show ... in the preview」チェックボックス：オンでもオフでも、押せばそのタブに切りかわります
-  previewBook: { type: 'book' },
-  previewRedeem: { type: 'redeem' },
   bookLabel: { type: 'book' },
   searchLabel: { type: 'book' },
   expressBooking: { type: 'book' },
@@ -306,9 +302,22 @@ const FIELD_TABS = {
   owMessage: { type: 'redeem', airline: 'ow' },
 };
 
+/*
+ * 「Show in the preview」ラジオボタンの値 → 見せるタブ
+ * （General・Book Flight・Redeem Flight の3つのタブに、同じラジオボタンが入っています）
+ */
+const PREVIEW_TABS = {
+  book: { type: 'book' },
+  'redeem-mh': { type: 'redeem', airline: 'mh' },
+  'redeem-ow': { type: 'redeem', airline: 'ow' },
+};
+
 // 前とくらべて変わった項目のうち、どれかのタブのものがあれば、そのタブを返します
 function changedTab(before, after) {
-  if (!before) return null;
+  // はじめて表示するとき（UE の中だけ）：ラジオボタンで選んであるタブを見せます
+  if (!before) return isAuthor() ? PREVIEW_TABS[after.previewTab] || null : null;
+  // ラジオボタンを押したときは、それを一番に優先します
+  if (before.previewTab !== after.previewTab) return PREVIEW_TABS[after.previewTab] || null;
   const changed = Object.keys(FIELD_TABS).find((name) => before[name] !== after[name]);
   return changed ? FIELD_TABS[changed] : null;
 }
