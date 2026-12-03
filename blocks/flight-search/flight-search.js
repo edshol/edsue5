@@ -73,11 +73,6 @@ function readConfig(block) {
     promoPlaceholder: text('promoPlaceholder', 'Enter promo code'),
     promoError: text('promoError', 'Please enter a valid promo code.'),
     enrichMessage: html('enrichMessage'),
-    // エディター専用：「Show on the left」で選んだもの（公開ページでは使いません）
-    // General・Book Flight・Redeem Flight の3つのタブに、それぞれ別の名前で入っています
-    previewGeneral: text('previewGeneral'),
-    previewBook: text('previewBook'),
-    previewRedeem: text('previewRedeem'),
     hideRedeem: bool('hideRedeem'),
     redeemLabel: text('redeemLabel', 'Redeem Flight'),
     mhLabel: text('mhLabel', 'Malaysia Airlines'),
@@ -305,24 +300,9 @@ const FIELD_TABS = {
   owMessage: { type: 'redeem', airline: 'ow' },
 };
 
-/*
- * 「Show on the left」ラジオボタンの値 → 左に見せるもの
- * （General・Book Flight・Redeem Flight の3つのタブに、1つずつ入っています）
- */
-const PREVIEW_FIELDS = ['previewGeneral', 'previewBook', 'previewRedeem'];
-const PREVIEW_TABS = {
-  book: { type: 'book' },
-  'redeem-mh': { type: 'redeem', airline: 'mh' },
-  'redeem-ow': { type: 'redeem', airline: 'ow' },
-};
-
 // 前とくらべて変わった項目のうち、どれかのタブのものがあれば、そのタブを返します
 function changedTab(before, after) {
-  // はじめて表示するとき（UE の中だけ）：General のラジオボタンで選んであるものを見せます
-  if (!before) return isAuthor() ? PREVIEW_TABS[after.previewGeneral] || null : null;
-  // どれかのラジオボタンを押したときは、それを一番に優先します
-  const pressed = PREVIEW_FIELDS.find((name) => before[name] !== after[name]);
-  if (pressed) return PREVIEW_TABS[after[pressed]] || null;
+  if (!before) return null;
   const changed = Object.keys(FIELD_TABS).find((name) => before[name] !== after[name]);
   return changed ? FIELD_TABS[changed] : null;
 }
