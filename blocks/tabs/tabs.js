@@ -186,6 +186,7 @@ function wrapInlineContent(cell) {
  * そこで、作り直す前の「引き出しの住所の一覧」と「それぞれの中身」をメモしておき、
  * 作り直したあとにくらべて、どの引き出しを開くかを決めます。
  *  ・新しくふえた引き出し（New Tab・複製）があれば → それを開く（すぐ編集できるように）
+ *  ・棚のプロパティ「Show tab」で番号をえらんだら → その番号の引き出しを開く
  *  ・中身が書きかわった引き出しがあれば          → それを開く（右側で直したタブが見えるように）
  *  ・どちらもなければ                            → さっきまで開いていた引き出しを開く
  */
@@ -198,6 +199,10 @@ export default async function decorate(block) {
   // 棚の住所（UE の中だけ）と、作り直す前のメモ
   const shelfKey = block.dataset.aueResource;
   const memo = (shelfKey && shelfMemos.get(shelfKey)) || null;
+  // 【UE の中だけ】棚のプロパティ「Show tab」で選んだ番号（Tab 2 → 2）。選んでいなければ 0。
+  // UE は選んだ値を棚の名前（class）に show-tab-2 のようにつけてくれます。
+  const showClass = [...block.classList].find((c) => /^show-tab-\d+$/.test(c));
+  const showTab = showClass ? Number(showClass.replace('show-tab-', '')) : 0;
   // 作りかえる前の、それぞれの引き出しの中身（くらべるために、そのままの形で写しておきます）
   const contents = Object.fromEntries([...block.children]
     .filter((row) => row.dataset.aueResource)
@@ -270,7 +275,7 @@ export default async function decorate(block) {
     if (section && tabs[index]) section.dataset.tabsSelected = tabs[index].key;
     if (shelfKey) {
       shelfMemos.set(shelfKey, {
-        keys: tabs.map(({ key }) => key), contents, selected: tabs[index]?.key,
+        keys: tabs.map(({ key }) => key), contents, showTab, selected: tabs[index]?.key,
       });
     }
   };
@@ -285,14 +290,20 @@ export default async function decorate(block) {
   if (memo) {
     // 1. 新しくふえた引き出し
     index = tabs.findIndex(({ key }) => !memo.keys.includes(key));
-    // 2. 中身が書きかわった引き出し
+    // 2. 棚のプロパティ「Show tab」で、ちがう番号をえらんだ
+    if (index < 0 && showTab && memo.showTab !== showTab && showTab <= tabs.length) {
+      index = showTab - 1;
+    }
+    // 3. 中身が書きかわった引き出し
     if (index < 0) {
       index = tabs.findIndex(({ key }) => key in memo.contents
         && memo.contents[key] !== contents[key]);
     }
-    // 3. さっきまで開いていた引き出し
+    // 4. さっきまで開いていた引き出し
     if (index < 0) index = indexOf(memo.selected);
   }
+  // UE ではじめて表示するときは、「Show tab」でえらんである番号のタブを開きます
+  if (!memo && shelfKey && showTab && showTab <= tabs.length) index = showTab - 1;
   // メモ帳がないとき（公開ページなど）は、セクションのメモを見ます。なければ1つめを開きます。
   if (index < 0) index = indexOf(section?.dataset.tabsSelected);
   select(index >= 0 ? index : 0);

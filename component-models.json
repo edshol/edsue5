@@ -554,6 +554,60 @@
             "value": "image-right"
           }
         ]
+      },
+      {
+        "component": "select",
+        "name": "classes_showTab",
+        "value": "",
+        "label": "Show tab",
+        "description": "Editor only: opens this tab in the editor so you can edit it. The published page always opens the first tab.",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "-",
+            "value": ""
+          },
+          {
+            "name": "Tab 1",
+            "value": "show-tab-1"
+          },
+          {
+            "name": "Tab 2",
+            "value": "show-tab-2"
+          },
+          {
+            "name": "Tab 3",
+            "value": "show-tab-3"
+          },
+          {
+            "name": "Tab 4",
+            "value": "show-tab-4"
+          },
+          {
+            "name": "Tab 5",
+            "value": "show-tab-5"
+          },
+          {
+            "name": "Tab 6",
+            "value": "show-tab-6"
+          },
+          {
+            "name": "Tab 7",
+            "value": "show-tab-7"
+          },
+          {
+            "name": "Tab 8",
+            "value": "show-tab-8"
+          },
+          {
+            "name": "Tab 9",
+            "value": "show-tab-9"
+          },
+          {
+            "name": "Tab 10",
+            "value": "show-tab-10"
+          }
+        ]
       }
     ]
   },
