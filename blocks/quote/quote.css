@@ -57,3 +57,16 @@
     width: 30px;
     background-color: darkgray;
 }
+
+/* UE の Background Color（classes）で選んだ色 */
+.block.quote.bg-red {
+    background-color: #ffd5d0;
+}
+
+.block.quote.bg-green {
+    background-color: #d3f2d8;
+}
+
+.block.quote.bg-blue {
+    background-color: #d2e8ff;
+}
